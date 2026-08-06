@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Vehicle Entry Logger</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="page-shell">
+    <section id="loginScreen" class="login-screen">
+      <div class="login-card">
+        <h2>Naivas Staff Login</h2>
+        <p class="login-hint">Only one authorized Naivas supervisor can access this system.</p>
+        <form id="loginForm">
+          <label for="idNumberInput">ID number</label>
+          <input id="idNumberInput" type="text" inputmode="numeric" autocomplete="username" required />
+          <label for="pinInput">PIN</label>
+          <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" required />
+          <button type="submit">Login</button>
+        </form>
+        <p id="loginError" class="login-error" aria-live="polite"></p>
+
+        <div class="register-block">
+          <p class="register-text">This system is restricted to one authorized account.</p>
+        </div>
+      </div>
+    </section>
+
+
+    <div id="appContent" hidden>
+    <section class="change-pin-card">
+      <div class="change-pin-header">
+        <h2>Change PIN</h2>
+        <button id="logoutBtn" class="ghost">Logout</button>
+      </div>
+      <form id="changePinForm">
+        <label for="currentPinInput">Current PIN</label>
+        <input id="currentPinInput" type="password" inputmode="numeric" required />
+        <label for="newPinInput">New PIN</label>
+        <input id="newPinInput" type="password" inputmode="numeric" required />
+        <button type="submit">Update PIN</button>
+      </form>
+      <p id="pinChangeStatus" class="login-error" aria-live="polite"></p>
+    </section>
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Vehicle Gate Scanner</p>
+        <h1>Scan QR plates for faster entry & exit logging</h1>
+        <p class="description">
+          Use the camera to read a QR code attached to each vehicle. The app records the
+          license plate, entry time, and departure time automatically.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button id="startScanBtn">Start camera scan</button>
+        <button id="clearDataBtn" class="ghost">Clear records</button>
+      </div>
+    </header>
+
+    <section class="scanner-panel">
+      <div class="scanner-card">
+        <h2>Live QR scanner</h2>
+        <div class="video-wrapper">
+          <video id="cameraView" autoplay muted playsinline></video>
+          <div class="scan-overlay">Point the QR code at the camera</div>
+        </div>
+        <div id="previewContainer" class="preview-container" hidden>
+          <img id="selectedImagePreview" alt="Selected photo preview" />
+        </div>
+        <p id="scannerStatus">Press "Start camera scan" to begin.</p>
+      </div>
+
+      <div class="manual-card">
+        <h2>Manual plate log</h2>
+        <form id="manualForm">
+          <label for="plateInput">License plate</label>
+          <input id="plateInput" type="text" placeholder="ABC-1234" autocomplete="off" />
+          <button type="submit">Log plate</button>
+        </form>
+        <p class="hint">Use this if camera scanning is unavailable.</p>
+      </div>
+    </section>
+
+    <section class="records-panel">
+      <div class="records-header">
+        <div>
+          <h2>Vehicle records</h2>
+          <p>Active and historical scan events are stored in your browser.</p>
+          <p class="note">`Gone` means the vehicle has departed and the departure timestamp is recorded.</p>
+        </div>
+        <button id="exportCsvBtn">Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Plate</th>
+              <th>Entry time</th>
+              <th>Departure time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recordList"></tbody>
+        </table>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
