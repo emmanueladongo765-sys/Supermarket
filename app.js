@@ -11,7 +11,9 @@ const idNumberInput = document.getElementById('idNumberInput');
 const pinInput = document.getElementById('pinInput');
 const loginError = document.getElementById('loginError');
 const changePinForm = document.getElementById('changePinForm');
+const currentIdInput = document.getElementById('currentIdInput');
 const currentPinInput = document.getElementById('currentPinInput');
+const newIdInput = document.getElementById('newIdInput');
 const newPinInput = document.getElementById('newPinInput');
 const pinChangeStatus = document.getElementById('pinChangeStatus');
 const logoutBtn = document.getElementById('logoutBtn');
@@ -21,6 +23,13 @@ const appContent = document.getElementById('appContent');
 let cameraStream = null;
 let activeUser = null;
 let recordData = [];
+
+function initializeUI() {
+  loginScreen.hidden = false;
+  loginScreen.style.display = 'block';
+  appContent.hidden = true;
+  appContent.style.display = 'none';
+}
 let detector = null;
 let scanning = false;
 
@@ -228,27 +237,35 @@ function updateAccessControls() {
 function changePin(event) {
   event.preventDefault();
 
+  const currentId = currentIdInput.value.trim();
   const currentPin = currentPinInput.value.trim();
+  const newId = newIdInput.value.trim();
   const newPin = newPinInput.value.trim();
   const authorizedUser = getSingleAuthorizedUser();
 
-  if (!currentPin || !newPin) {
-    pinChangeStatus.textContent = 'Please enter both current and new PIN.';
+  if (!currentId || !currentPin) {
+    pinChangeStatus.textContent = 'Please enter your current ID and PIN.';
     return;
   }
 
-  if (hashPin(currentPin) !== authorizedUser.pin) {
-    pinChangeStatus.textContent = 'Current PIN is incorrect. Please enter the old PIN first.';
+  if (currentId !== authorizedUser.idNumber || hashPin(currentPin) !== authorizedUser.pin) {
+    pinChangeStatus.textContent = 'Current ID or PIN is incorrect.';
+    return;
+  }
+
+  if (!newId && !newPin) {
+    pinChangeStatus.textContent = 'Enter a new ID, new PIN, or both.';
     return;
   }
 
   const updatedUser = {
     ...authorizedUser,
-    pin: hashPin(newPin)
+    idNumber: newId || authorizedUser.idNumber,
+    pin: newPin ? hashPin(newPin) : authorizedUser.pin
   };
 
   localStorage.setItem('singleAuthorizedUser', JSON.stringify(updatedUser));
-  pinChangeStatus.textContent = 'PIN updated successfully.';
+  pinChangeStatus.textContent = 'Credentials updated successfully.';
   changePinForm.reset();
 }
 
@@ -263,7 +280,9 @@ function authenticateUser(event) {
   if (isMatch) {
     activeUser = authorizedUser;
     loginScreen.hidden = true;
+    loginScreen.style.display = 'none';
     appContent.hidden = false;
+    appContent.style.display = 'block';
     loginError.textContent = '';
     updateAccessControls();
     scannerStatus.textContent = 'Welcome supervisor. Press Start camera scan to begin.';
@@ -276,10 +295,14 @@ function authenticateUser(event) {
 function logoutUser() {
   activeUser = null;
   loginScreen.hidden = false;
+  loginScreen.style.display = 'block';
   appContent.hidden = true;
+  appContent.style.display = 'none';
   idNumberInput.value = '';
   pinInput.value = '';
+  currentIdInput.value = '';
   currentPinInput.value = '';
+  newIdInput.value = '';
   newPinInput.value = '';
   pinChangeStatus.textContent = '';
   loginError.textContent = '';
@@ -340,6 +363,7 @@ exportCsvBtn.addEventListener('click', exportCsv);
 
 window.addEventListener('beforeunload', () => stopCameraScan());
 
+initializeUI();
 loadRecords();
 updateRecordTable();
 setupBarcodeDetector();

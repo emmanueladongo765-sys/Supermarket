@@ -31,15 +31,19 @@
     <div id="appContent" hidden>
     <section class="change-pin-card">
       <div class="change-pin-header">
-        <h2>Change PIN</h2>
+        <h2>Change supervisor credentials</h2>
         <button id="logoutBtn" class="ghost">Logout</button>
       </div>
       <form id="changePinForm">
+        <label for="currentIdInput">Current ID</label>
+        <input id="currentIdInput" type="text" inputmode="numeric" required />
         <label for="currentPinInput">Current PIN</label>
         <input id="currentPinInput" type="password" inputmode="numeric" required />
+        <label for="newIdInput">New ID</label>
+        <input id="newIdInput" type="text" inputmode="numeric" />
         <label for="newPinInput">New PIN</label>
-        <input id="newPinInput" type="password" inputmode="numeric" required />
-        <button type="submit">Update PIN</button>
+        <input id="newPinInput" type="password" inputmode="numeric" />
+        <button type="submit">Update credentials</button>
       </form>
       <p id="pinChangeStatus" class="login-error" aria-live="polite"></p>
     </section>
